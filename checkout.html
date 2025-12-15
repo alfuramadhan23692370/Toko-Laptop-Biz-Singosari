@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lanjutkan Pembayaran - Toko Laptop</title>
+    <link rel="stylesheet" href="style.css"> 
+    <style>
+        /* CSS Khusus Checkout */
+        body { font-family: 'Arial', sans-serif; background-color: #f4f7f6; color: #333; }
+        .container { width: 95%; max-width: 1000px; margin: 30px auto; padding: 0 15px; }
+        .checkout-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+        
+        .form-section, .summary-section {
+            background: white; 
+            padding: 25px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        
+        /* Gaya Formulir */
+        .form-section label { display: block; margin-top: 15px; margin-bottom: 5px; font-weight: bold; }
+        .form-section input[type="text"], 
+        .form-section input[type="email"], 
+        .form-section input[type="tel"], 
+        .form-section textarea,
+        .form-section select { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+        }
+        .form-section button {
+            background-color: #2ecc71; 
+            color: white; 
+            border: none; 
+            padding: 12px 20px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 1.1em; 
+            width: 100%;
+            margin-top: 25px;
+        }
+
+        /* Gaya Ringkasan */
+        .summary-section h3 { border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 15px; }
+        .summary-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9em; }
+        .summary-item.total { font-weight: bold; font-size: 1.1em; padding-top: 10px; border-top: 1px dashed #ccc; }
+        
+        @media (max-width: 768px) {
+            .checkout-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Lengkapi Data Pembayaran</h1>
+        
+        <div class="checkout-grid">
+            
+            <div class="form-section">
+                <h2>1. Data Pengiriman</h2>
+                <form id="checkoutForm">
+                    
+                    <label for="fullName">Nama Lengkap</label>
+                    <input type="text" id="fullName" required>
+
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required>
+                    
+                    <label for="phone">Nomor Telepon</label>
+                    <input type="tel" id="phone" placeholder="Contoh: 081234567890" required>
+
+                    <label for="address">Alamat Lengkap (Termasuk Kecamatan/Kota)</label>
+                    <textarea id="address" rows="3" required></textarea>
+
+                    <label for="postalCode">Kode Pos</label>
+                    <input type="text" id="postalCode" required>
+                    
+                    <label for="shippingMethod">Pilihan Pengiriman</label>
+                    <select id="shippingMethod" required>
+                        <option value="">Pilih Metode...</option>
+                        <option value="reguler">Reguler (3-5 Hari) - Rp 25.000</option>
+                        <option value="express">Express (1-2 Hari) - Rp 50.000</option>
+                    </select>
+
+                    <button type="submit">Selesaikan Pesanan & Bayar</button>
+                </form>
+            </div>
+            
+            <div class="summary-section">
+                <h2>2. Ringkasan Belanja</h2>
+                <div id="cartSummaryList">
+                    </div>
+
+                <div class="summary-item" id="shippingCostRow">
+                    <span>Biaya Pengiriman:</span>
+                    <span id="shippingCost">Rp 0</span>
+                </div>
+                
+                <div class="summary-item total">
+                    <span>TOTAL PEMBAYARAN:</span>
+                    <span id="finalTotal">Rp 0</span>
+                </div>
+                
+                <p style="margin-top: 20px; font-size: 0.85em; color: gray;">
+                    *Dengan menekan tombol Selesaikan Pesanan, data pesanan akan disimpan dan Anda akan dialihkan ke Dashboard Admin.
+                </p>
+            </div>
+            
+        </div>
+        
+    </div>
+    
+    <script src="shopping_cart.js"></script> 
+
+    <script>
+        
+        // Konstanta untuk biaya pengiriman
+        const SHIPPING_COSTS = {
+            reguler: 25000,
+            express: 50000,
+            default: 0
+        };
+
+        // Fungsi Utility
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        }
+
+        // Pastikan getCart dan getProducts tersedia
+        const cart = (typeof getCart !== 'undefined') ? getCart() : [];
+        const products = (typeof getProducts !== 'undefined') ? getProducts() : [];
+
+        // --- FUNGSI UTAMA RENDERING DAN HITUNG TOTAL ---
+
+        function renderSummary() {
+            const summaryList = document.getElementById('cartSummaryList');
+            const shippingSelect = document.getElementById('shippingMethod');
+            const shippingCostElement = document.getElementById('shippingCost');
+            const finalTotalElement = document.getElementById('finalTotal');
+            
+            let subtotal = 0;
+            summaryList.innerHTML = '<h3>Produk</h3>';
+
+            if (cart.length === 0) {
+                summaryList.innerHTML += '<p style="color:red;">Keranjang kosong. Kembali ke <a href="keranjang.html">Keranjang</a>.</p>';
+                const checkoutForm = document.getElementById('checkoutForm');
+                if(checkoutForm) checkoutForm.style.display = 'none';
+                return;
+            }
+
+            cart.forEach(item => {
+                const productDetail = products.find(p => p.id === item.id);
+                const itemPrice = productDetail ? productDetail.price : item.harga;
+
+                const itemTotal = itemPrice * item.qty;
+                subtotal += itemTotal;
+                summaryList.innerHTML += `
+                    <div class="summary-item">
+                        <span>${item.name} (${item.qty}x)</span>
+                        <span>${formatRupiah(itemTotal)}</span>
+                    </div>
+                `;
+            });
+
+            summaryList.innerHTML += `
+                <div class="summary-item total" style="border-top: none; padding-bottom: 10px;">
+                    <span>Subtotal Produk:</span>
+                    <span>${formatRupiah(subtotal)}</span>
+                </div>
+            `;
+
+
+            const selectedShipping = shippingSelect.value;
+            const shippingCostValue = SHIPPING_COSTS[selectedShipping] || SHIPPING_COSTS.default;
+            
+            shippingCostElement.textContent = formatRupiah(shippingCostValue);
+
+            const finalTotalValue = subtotal + shippingCostValue;
+            finalTotalElement.textContent = formatRupiah(finalTotalValue);
+            
+            // Simpan Total Final ke Local Storage sementara
+            localStorage.setItem('checkoutFinalTotal', JSON.stringify(finalTotalValue));
+        }
+        
+        document.getElementById('shippingMethod').addEventListener('change', renderSummary);
+
+
+        // --- FUNGSI SUBMIT FORM ---
+        document.getElementById('checkoutForm').addEventListener('submit', handleCheckoutSubmit);
+
+        function handleCheckoutSubmit(event) {
+            event.preventDefault();
+            
+            if (cart.length === 0) {
+                alert("Keranjang belanja kosong! Tidak bisa melanjutkan pemesanan.");
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Pengecekan krusial untuk fungsi dari shopping_cart.js
+            if (typeof clearCart === 'undefined' || typeof getOrders === 'undefined') {
+                 alert("Error: Fungsi inti (shopping_cart.js) tidak dimuat dengan benar.");
+                 return;
+            }
+            
+            // Ambil data yang diperlukan
+            const finalTotalValue = JSON.parse(localStorage.getItem('checkoutFinalTotal')) || 0;
+            const selectedShipping = document.getElementById('shippingMethod').value;
+            const shippingCostValue = SHIPPING_COSTS[selectedShipping] || SHIPPING_COSTS.default;
+
+            const customerData = {
+                id: Date.now(), // ID Pesanan Unik
+                timestamp: new Date().toISOString(),
+                cartItems: cart,
+                customer: {
+                    fullName: document.getElementById('fullName').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    address: document.getElementById('address').value,
+                    postalCode: document.getElementById('postalCode').value
+                },
+                payment: {
+                    shippingMethod: selectedShipping,
+                    shippingCost: shippingCostValue,
+                    subtotal: finalTotalValue - shippingCostValue,
+                    totalPaid: finalTotalValue,
+                    status: 'Menunggu Pembayaran' // Status awal
+                }
+            };
+
+            // 1. Simpan Pesanan ke Local Storage
+            const existingOrders = getOrders();
+            existingOrders.push(customerData);
+            localStorage.setItem('ordersData', JSON.stringify(existingOrders));
+            
+            // 2. Kosongkan Keranjang Belanja
+            clearCart(); 
+
+            // 3. Redirect ke Dashboard Admin
+            alert(`Pesanan berhasil dibuat! Total: ${formatRupiah(finalTotalValue)}. Mengarahkan Anda ke Dashboard Admin...`);
+            
+            // KRITIS: REDIRECTION LANGSUNG KE ADMIN DASHBOARD
+            window.location.href = 'admin_dashboard.html'; 
+        }
+
+        // Panggil fungsi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSummary(); 
+        });
+
+    </script>
+</body>
+</html>

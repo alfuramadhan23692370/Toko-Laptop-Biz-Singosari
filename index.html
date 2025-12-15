@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Laptop Terbaik - Toko Laptop BIZ SINGOSARI 😇</title>
+    <link rel="stylesheet" href="style.css"> 
+    <style>
+        /* ======================================= */
+        /* GAYA CSS UMUM & TATA LETAK */
+        /* ======================================= */
+        :root {
+            /* Definisi Warna Branding */
+            --primary-color: #3498db; /* Biru Neon */
+            --secondary-color: #2ecc71; /* Hijau (Stok Tersedia) */
+            --dark-color: #2c3e50; /* Biru Tua Header/Sidebar */
+            --accent-color: #e74c3c; /* Merah (Harga/Out of Stock) */
+            --background-light: #f4f7f6; 
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 16px; 
+            line-height: 1.6;
+            background-color: var(--background-light);
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 15px; }
+        
+        /* HEADER BARU */
+        header { 
+            background-color: var(--dark-color); 
+            color: white; 
+            padding: 18px 0; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        header h1 { font-size: 1.8em; margin: 0; }
+        header nav a { 
+            color: white; 
+            text-decoration: none; 
+            margin-left: 25px; 
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        header nav a:hover {
+            color: var(--primary-color);
+        }
+        
+        /* HERO SECTION */
+        #hero { 
+            text-align: center; 
+            padding: 40px 0; 
+            background: linear-gradient(135deg, white, var(--background-light)); 
+            margin-top: 20px; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+        }
+        #hero h2 { color: var(--dark-color); font-size: 2.5em; margin-bottom: 5px;}
+        #hero p { font-size: 1.1em; color: #666; }
+
+        /* KARTU PRODUK */
+        .product-card { 
+            background: white; 
+            border: none;
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            overflow: hidden; 
+            text-align: center; 
+            padding: 20px; 
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex; /* Menggunakan flexbox untuk tata letak di dalam kartu */
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        /* OPTIMASI TAMPILAN FOTO */
+        .product-card img { 
+            width: 100%; 
+            height: 180px; 
+            object-fit: contain; 
+            border-radius: 8px; 
+            margin-bottom: 15px; 
+            border: 1px solid #eee;
+        }
+
+        /* Teks di dalam Kartu */
+        .product-card h3 {
+            font-size: 1.3em;
+            color: var(--dark-color);
+            margin-top: 5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .product-card .specs {
+            font-size: 0.9em;
+            color: #777;
+            min-height: 40px; /* Jaga konsistensi tinggi kartu */
+        }
+        .product-card .price {
+            margin: 10px 0 15px 0;
+        }
+        .product-card .price strong {
+             font-size: 1.6em; 
+             color: var(--accent-color);
+             font-weight: 700;
+        }
+        
+        /* Tombol Checkout */
+        .btn-checkout {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 1em;
+            width: 100%;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .btn-checkout:hover {
+            background-color: #2980b9; /* Warna sedikit lebih gelap saat hover */
+        }
+        .btn-checkout:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        /* Status Stok */
+        .stock-available { color: var(--secondary-color); font-weight: bold; }
+        .stock-low { color: #f39c12; font-weight: bold; } /* Orange */
+        .stock-out { color: white; background-color: var(--accent-color); padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.9em;}
+        
+        .sr-only { border: 0 !important; clip: rect(1px, 1px, 1px, 1px) !important; height: 1px !important; overflow: hidden !important; padding: 0 !important; position: absolute !important; width: 1px !important; }
+        
+        /* ======================================= */
+        /* TATA LETAK DAN FILTER */
+        /* ======================================= */
+        .main-content-layout { display: flex; gap: 30px; margin-top: 30px; }
+        
+        .filter-sidebar { 
+            flex: 0 0 260px; 
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            height: fit-content; /* Agar sidebar tidak terlalu panjang */
+            border-left: 3px solid var(--primary-color);
+        }
+        .filter-sidebar h4 {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+            margin-top: 20px;
+            color: var(--dark-color);
+            font-size: 1.1em;
+        }
+        .filter-sidebar select, 
+        .filter-sidebar input[type="range"] {
+            width: 100%;
+            margin-bottom: 15px;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        .filter-sidebar button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--secondary-color);
+            color: white;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .filter-sidebar button:hover {
+            background-color: #27ae60;
+        }
+        .filter-sidebar button:last-of-type {
+            background-color: #95a5a6;
+        }
+
+        .product-list-area { flex-grow: 1; }
+        .product-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 25px; 
+        }
+
+        /* Search Bar */
+        .search-container {
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+        #freeTextSearch {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 2px solid var(--primary-color);
+            font-size: 1.1em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        /* FOOTER */
+        footer {
+            background-color: var(--dark-color);
+            color: #ccc;
+            padding: 20px 0;
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+        
+        /* ======================================= */
+        /* 📱 MOBILE LAYOUT (Responsif) */
+        /* ======================================= */
+        @media (max-width: 768px) {
+            .main-content-layout {
+                flex-direction: column; 
+                gap: 20px;
+            }
+            .filter-sidebar {
+                flex: none; 
+                width: 100%;
+                padding: 15px;
+            }
+            .product-grid {
+                grid-template-columns: repeat(auto-fit, minmax(90%, 1fr)); 
+                justify-content: center;
+                gap: 20px;
+            }
+            
+            header .container {
+                flex-direction: column;
+                text-align: center;
+            }
+            header nav {
+                margin-top: 15px;
+            }
+            header nav a {
+                margin: 0 10px;
+            }
+            #hero h2 { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+            <h1>Toko Laptop BIZ SINGOSARI 😇</h1>
+            <nav style="display: flex; align-items: center;">
+                <a href="index.html">Beranda</a>
+                <a href="pesan.html">Pesan</a>
+                <a href="tentang.html">Tentang</a>
+                
+                <a href="keranjang.html" class="cart-link" style="margin-left: 20px;">
+                    🛒 Keranjang (<span id="cart-item-count">0</span>) 
+                </a>
+                <a href="login_admin.html">Login Admin</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <section id="hero">
+            <h2>Temukan Laptop Impian Anda</h2>
+            <p>Pilihan terbaik untuk gaming, kerja, dan kreativitas. Jaminan Kualitas!</p>
+        </section>
+
+        <section id="featured-products">
+            <h2>Daftar Produk</h2>
+
+            <div class="search-container">
+                <label for="freeTextSearch" class="sr-only">Cari merek atau model laptop</label>
+                <input type="text" id="freeTextSearch" placeholder="Cari model, merek, atau spesifikasi (mis: i7, 16gb)..." aria-label="Cari merek atau model laptop">
+            </div>
+
+            <div class="main-content-layout">
+
+                <div class="filter-sidebar">
+                    <h3>Filter Cepat</h3>
+                    
+                    <h4>Merek</h4>
+                    <label for="brandFilter" class="sr-only">Filter Berdasarkan Merek</label> 
+                    <select id="brandFilter">
+                        <option value="">Semua Merek</option><option value="HP">HP</option><option value="DELL">DELL</option><option value="LENOVO">LENOVO</option><option value="ADVAN">ADVAN</option><option value="UNKNOWN">Lainnya</option>
+                    </select>
+
+                    <h4>RAM (Minimal)</h4>
+                    <label for="ramFilter" class="sr-only">Filter Berdasarkan Minimal RAM</label> 
+                    <select id="ramFilter">
+                        <option value="0">Min. RAM</option><option value="4">4 GB</option><option value="8">8 GB</option><option value="16">16 GB</option>
+                    </select>
+                    
+                    <h4>Harga Maksimal: <span id="maxPriceValue">Rp 15.000.000</span></h4>
+                    <label for="priceRange" class="sr-only">Filter Harga Maksimal</label>
+                    <input type="range" id="priceRange" min="1000000" max="15000000" step="500000" value="15000000" aria-valuetext="Rp 15.000.000">
+
+                    <button onclick="applyFilters()">Terapkan Filter</button>
+                    <button onclick="resetFilters()">Reset Filter</button>
+                </div>
+
+                <div class="product-list-area">
+                    <div class="product-grid" id="productGrid">
+                        <p id="loadingMessage">Memuat produk...</p>
+                    </div>
+                    <div id="noResultsMessage" class="no-results" style="display:none;">
+                        Maaf, tidak ditemukan laptop yang cocok dengan kriteria Anda.
+                    </div>
+                </div>
+                
+
+            </div>
+        </section>
+        
+    </div> 
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Toko Laptop BIZ SINGOSARI. Desain Modern. | </p>
+        </div>
+    </footer>
+
+<script src="shopping_cart.js"></script> 
+
+<script>
+    // FUNGSI INTI (Tidak diubah, hanya memastikan logika tetap berjalan)
+
+    // Fungsi Utility
+    const formatRupiah = (angka) => {
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+    };
+
+    function renderProducts(products) {
+        const productsToRender = products || (typeof getProducts === 'function' ? getProducts() : []); 
+        
+        const grid = document.getElementById('productGrid');
+        const noResults = document.getElementById('noResultsMessage');
+        const loading = document.getElementById('loadingMessage');
+        
+        if (!grid) {
+            console.error("FATAL ERROR: Elemen 'productGrid' tidak ditemukan di HTML.");
+            return; 
+        }
+
+        grid.innerHTML = ''; 
+        if(loading) loading.style.display = 'none';
+
+        if (!productsToRender || productsToRender.length === 0) {
+            noResults.textContent = "Tidak ada produk yang tersedia atau data Local Storage kosong.";
+            noResults.style.display = 'block';
+            return;
+        } else {
+            noResults.style.display = 'none';
+        }
+        
+        productsToRender.forEach(product => {
+            const stock = product.stock || 0;
+            const name = product.name || 'Produk Tanpa Nama';
+            const price = product.price || 0;
+            const id = product.id || Date.now();
+            
+            const imageFile = product.image ? product.image.trim() : ''; 
+            
+            let stockStatusClass = (stock > 10) ? 'stock-available' : (stock > 0) ? 'stock-low' : 'stock-out';
+            let stockStatusText = (stock > 10) ? '✔ Stok Tersedia' : (stock > 0) ? `⚠️ Stok Terbatas! (${stock} unit)` : '❌ Stok Habis';
+            let isDisabled = (stock === 0) ? 'disabled' : '';
+
+            // JALUR GAMBAR KRITIS: FALLBACK_IMAGE harus diakses dari shopping_cart.js
+            const imageUrl = imageFile !== '' ? imageFile : FALLBACK_IMAGE;
+
+            const productCard = document.createElement('div');
+            productCard.className = 'product-card';
+            
+            productCard.innerHTML = `
+                <img src="${imageUrl}" alt="${name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"> 
+                <h3>${name}</h3>
+                <p class="specs">${product.specs || '-'}</p>
+                <p class="stock-status ${stockStatusClass}">${stockStatusText}</p>
+                <p class="price"><strong>${formatRupiah(price)}</strong></p>
+                
+                <button ${isDisabled} class="btn-checkout" 
+                    data-product-id="${id}"
+                    data-name="${name}"
+                    data-price="${price}"
+                    data-image="${imageFile}"
+                >Tambah ke Keranjang</button>
+            `;
+            grid.appendChild(productCard);
+        });
+        
+        attachButtonListeners(); 
+    }
+
+    function attachButtonListeners() {
+        const buttons = document.querySelectorAll('.btn-checkout:not([disabled])');
+        buttons.forEach(button => {
+            button.onclick = function() {
+                const id = parseInt(this.getAttribute('data-product-id'));
+                const name = this.getAttribute('data-name');
+                const price = parseFloat(this.getAttribute('data-price'));
+                const image = this.getAttribute('data-image');
+                
+                if (typeof addToCart === 'function' && typeof getProductStock === 'function') {
+                    const stock = getProductStock(id); 
+                    if (stock > 0) {
+                        addToCart({ id, name, harga: price, qty: 1, image }); 
+                        alert(`${name} ditambahkan ke keranjang!`);
+                        if (typeof updateCartCount === 'function') updateCartCount();
+                    } else {
+                         alert(`Maaf, ${name} sedang Habis Stok.`);
+                    }
+                } else {
+                    console.error(`Error: Fungsi keranjang (addToCart atau getProductStock) belum dimuat.`);
+                }
+            };
+        });
+    }
+
+    function applyFilters() {
+        const products = typeof getProducts === 'function' ? getProducts() : []; 
+        
+        const query = document.getElementById('freeTextSearch').value.toLowerCase().trim();
+        const brand = document.getElementById('brandFilter').value;
+        
+        const minRam = parseInt(document.getElementById('ramFilter').value) || 0; 
+        const maxPrice = parseInt(document.getElementById('priceRange').value) || 15000000;
+
+        const filtered = products.filter(product => {
+            const priceNum = product.price;
+            const searchTerms = `${product.name} ${product.keywords} ${product.specs}`.toLowerCase();
+            const textMatch = searchTerms.includes(query);
+            
+            const brandMatch = !brand || product.brand === brand;
+            const ramMatch = product.ram_gb >= minRam; 
+            const priceMatch = priceNum <= maxPrice;   
+            
+            return textMatch && brandMatch && ramMatch && priceMatch;
+        });
+
+        renderProducts(filtered);
+    }
+    
+    function resetFilters() {
+        document.getElementById('freeTextSearch').value = '';
+        document.getElementById('brandFilter').value = '';
+        document.getElementById('ramFilter').value = '0';
+        document.getElementById('priceRange').value = '15000000'; 
+        
+        const initialMaxPrice = parseInt(document.getElementById('priceRange').value);
+        const formattedPrice = formatRupiah(initialMaxPrice);
+
+        document.getElementById('maxPriceValue').textContent = formattedPrice;
+        document.getElementById('priceRange').setAttribute('aria-valuetext', formattedPrice);
+        
+        renderProducts(); 
+    }
+
+    function setupEventListeners() {
+        const priceRange = document.getElementById('priceRange');
+        const brandFilter = document.getElementById('brandFilter');
+        const ramFilter = document.getElementById('ramFilter');
+        const freeTextSearch = document.getElementById('freeTextSearch');
+        
+        priceRange.addEventListener('input', function() {
+            const maxPrice = parseInt(this.value);
+            const formattedPrice = formatRupiah(maxPrice);
+            document.getElementById('maxPriceValue').textContent = formattedPrice;
+            this.setAttribute('aria-valuetext', formattedPrice);
+        });
+        
+        brandFilter.addEventListener('change', applyFilters);
+        ramFilter.addEventListener('change', applyFilters);
+        freeTextSearch.addEventListener('keyup', applyFilters);
+        
+        const initialMaxPrice = parseInt(document.getElementById('priceRange').value);
+        document.getElementById('maxPriceValue').textContent = formatRupiah(initialMaxPrice);
+        document.getElementById('priceRange').setAttribute('aria-valuetext', formatRupiah(initialMaxPrice));
+    }
+
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof getProducts === 'function') getProducts(); 
+        
+        renderProducts(); 
+        setupEventListeners(); 
+        
+        if (typeof updateCartCount === 'function') {
+            updateCartCount(); 
+        }
+        
+        const loading = document.getElementById('loadingMessage');
+        if (loading) loading.style.display = 'none';
+    });
+    
+    window.addEventListener('storage', function(e) {
+        if (typeof PRODUCTS_KEY !== 'undefined' && e.key === PRODUCTS_KEY) {
+            renderProducts(); 
+            if (typeof updateCartCount === 'function') {
+                 updateCartCount(); 
+            }
+        }
+    });
+
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Produk - Admin BIZ SINGOSARI</title>
+    <link rel="stylesheet" href="style.css"> 
+    <style>
+        /* ======================================= */
+        /* GAYA CSS UMUM & FORM */
+        /* ======================================= */
+        body { font-family: 'Arial', sans-serif; background-color: #f4f7f6; color: #333; }
+        .container { width: 95%; max-width: 1200px; margin: 0 auto; padding: 0 15px; }
+        .dashboard-header { background-color: #2c3e50; color: white; padding: 20px 0; margin-bottom: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .dashboard-header .header-content { display: flex; justify-content: space-between; align-items: center; }
+        .dashboard-header a { color: #f1c40f; text-decoration: none; margin-left: 20px;}
+        .product-form, .product-list-section { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .product-form label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .product-form input[type="text"], 
+        .product-form input[type="number"], 
+        .product-form textarea { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .product-form button { background-color: #2ecc71; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-size: 1em; margin-right: 10px; }
+        .product-form button[type="reset"] { background-color: #95a5a6; }
+
+        /* Tabel Dasar */
+        .product-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .product-table th, .product-table td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 0.9em; vertical-align: middle; }
+        .product-table th { background-color: #34495e; color: white; }
+        .table-responsive { overflow-x: auto; }
+        .btn-action { padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; margin-right: 5px; font-size: 0.8em; }
+        .btn-edit { background-color: #3498db; color: white; }
+        .btn-delete { background-color: #e74c3c; color: white; }
+        .product-image-small { max-height: 40px; width: auto; object-fit: contain; }
+
+        /* MEDIA QUERY UNTUK LAYAR HP (MOBILE OPTIMIZATION) */
+        @media (max-width: 600px) {
+            .product-list-section { padding: 10px; }
+            .product-table, .product-table tbody, .product-table tr, .product-table td { display: block; }
+            .product-table thead { display: none; }
+            .product-table tr { margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; padding: 10px; background: white; }
+            .product-table td { position: relative; padding-left: 50%; text-align: right; border: none; padding: 5px 10px; }
+            .product-table td:before { content: attr(data-label); position: absolute; left: 10px; width: 45%; padding-right: 10px; white-space: nowrap; text-align: left; font-weight: bold; color: #555; }
+            .product-image-small { max-height: 50px; display: block; margin: 0 auto; }
+            .product-table td:last-child { text-align: center; padding-top: 10px; border-top: 1px solid #eee; }
+            .dashboard-header .header-content { flex-direction: column; text-align: center; }
+            .dashboard-header h1 { margin-bottom: 10px; }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="header-content">
+                <h1>Manajemen Produk</h1>
+                <div>
+                    <a href="index.html">&larr; Ke Toko</a>
+                    <a href="#" onclick="handleLogout()">Logout</a> 
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <div class="product-form">
+            <h2>Tambah / Edit Produk</h2>
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                
+                <label for="name">Nama Produk</label>
+                <input type="text" id="name" required>
+
+                <label for="brand">Merek</label>
+                <input type="text" id="brand" required>
+
+                <label for="ram_gb">RAM (GB)</label>
+                <input type="number" id="ram_gb" required>
+
+                <label for="price">Harga (Rp)</label>
+                <input type="number" id="price" required>
+                
+                <label for="stock">Stok</label>
+                <input type="number" id="stock" required>
+                
+                <label for="specs">Spesifikasi Singkat</label>
+                <textarea id="specs" rows="3" required></textarea>
+                
+                <label for="keywords">Kata Kunci (Search, Pisahkan dengan koma)</label>
+                <input type="text" id="keywords" required>
+
+                <label for="image">Nama File Gambar (Contoh: laptop1.jpg)</label>
+                <input type="text" id="image" placeholder="Masukkan nama file foto Anda">
+
+                <button type="submit">Simpan Produk</button>
+                <button type="reset" onclick="resetForm()">Batal</button>
+            </form>
+        </div>
+
+        <div class="product-list-section">
+            <h2>Daftar Produk Saat Ini</h2>
+            <p id="no-products-message" style="color: gray; padding: 20px; text-align: center; display: none;">Tidak ada produk di Local Storage. Silakan tambahkan.</p>
+            
+            <div class="table-responsive">
+                <table class="product-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama</th>
+                            <th>Merek</th>
+                            <th>Harga</th>
+                            <th>Stok</th>
+                            <th>Gambar</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productListBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div> 
+    
+    <script src="shopping_cart.js"></script> 
+    <script src="admin_script.js"></script> 
+
+    <script>
+        // REDIRECTION HANYA JIKA BELUM LOGIN
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof checkAdminLogin === 'function' && !checkAdminLogin()) {
+                alert('Akses ditolak! Silakan login sebagai Admin.');
+                window.location.href = 'login_admin.html'; 
+                return;
+            }
+            renderProductTable();
+        });
+
+
+        // Fungsi Utility
+        function formatRupiah(number) {
+            if (typeof number !== 'number') return 'Rp 0'; 
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        }
+        
+        // --- Fungsi Simpan Produk (Tambah Baru / Edit) ---
+        document.getElementById('productForm').addEventListener('submit', saveProduct);
+
+        function saveProduct(event) {
+            event.preventDefault();
+            
+            if (typeof getProducts !== 'function' || typeof saveProducts !== 'function') {
+                alert("Error: Fungsi manajemen produk belum dimuat.");
+                return;
+            }
+            
+            const isEditing = document.getElementById('productId').value !== '';
+            
+            const id = isEditing ? 
+                       parseInt(document.getElementById('productId').value) : 
+                       Date.now(); 
+                       
+            const name = document.getElementById('name').value;
+            const brand = document.getElementById('brand').value;
+            const ram_gb = parseInt(document.getElementById('ram_gb').value);
+            const price = parseFloat(document.getElementById('price').value);
+            const stock = parseInt(document.getElementById('stock').value);
+            const specs = document.getElementById('specs').value;
+            const keywords = document.getElementById('keywords').value;
+            const image = document.getElementById('image').value.trim(); 
+
+            const newProduct = { id, name, brand, ram_gb, price, stock, specs, keywords, image };
+
+            let products = getProducts();
+            
+            if (isEditing) {
+                const index = products.findIndex(p => p.id === id);
+                if (index > -1) {
+                    products[index] = newProduct;
+                    alert(`Produk "${name}" berhasil diperbarui!`);
+                }
+            } else {
+                products.push(newProduct);
+                alert(`Produk baru "${name}" berhasil ditambahkan!`);
+            }
+            
+            saveProducts(products); // Simpan dan PICU render ulang index.html
+            renderProductTable();   // Render ulang tabel di halaman admin
+            resetForm();
+        }
+
+        function editProduct(id) {
+            const products = getProducts();
+            const product = products.find(p => p.id === id); 
+
+            if (product) {
+                document.getElementById('productId').value = product.id;
+                document.getElementById('name').value = product.name;
+                document.getElementById('brand').value = product.brand;
+                document.getElementById('ram_gb').value = product.ram_gb;
+                document.getElementById('price').value = product.price;
+                document.getElementById('stock').value = product.stock;
+                document.getElementById('specs').value = product.specs;
+                document.getElementById('keywords').value = product.keywords;
+                document.getElementById('image').value = product.image || ''; 
+                window.scrollTo(0, 0); 
+            }
+        }
+
+        function deleteProduct(id) {
+            if (confirm(`Apakah Anda yakin ingin menghapus produk ID ${id} ini?`)) {
+                let products = getProducts();
+                const updatedProducts = products.filter(p => p.id !== id);
+                saveProducts(updatedProducts);
+                renderProductTable(); // Render ulang tabel di halaman admin
+                alert("Produk berhasil dihapus.");
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+        }
+        
+        // --- Fungsi Rendering Tabel ---
+
+        function renderProductTable() {
+            const products = typeof getProducts === 'function' ? getProducts() : [];
+            const tableBody = document.getElementById('productListBody');
+            const noProductsMessage = document.getElementById('no-products-message');
+            
+            tableBody.innerHTML = ''; 
+
+            if (products.length === 0) {
+                noProductsMessage.style.display = 'block';
+                return;
+            }
+            noProductsMessage.style.display = 'none';
+
+            products.forEach(product => {
+                const row = tableBody.insertRow();
+                const imagePath = product.image && product.image.trim() !== '' ? product.image : FALLBACK_IMAGE;
+                const shortId = product.id ? product.id.toString().slice(-4) : 'N/A'; 
+
+                row.innerHTML = `
+                    <td data-label="ID">#${shortId}</td>
+                    <td data-label="Nama">${product.name || '-'}</td>
+                    <td data-label="Merek">${product.brand || '-'}</td>
+                    <td data-label="Harga">${formatRupiah(product.price || 0)}</td>
+                    <td data-label="Stok">${product.stock || 0}</td>
+                    <td data-label="Gambar"><img src="${imagePath}" alt="${product.name}" class="product-image-small" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"></td>
+                    <td data-label="Aksi">
+                        <button class="btn-action btn-edit" onclick="editProduct(${product.id})">Edit</button>
+                        <button class="btn-action btn-delete" onclick="deleteProduct(${product.id})">Hapus</button>
+                    </td>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

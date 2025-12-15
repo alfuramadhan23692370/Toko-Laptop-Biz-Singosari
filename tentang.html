@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tentang Toko - BIZ SINGOSARI</title>
+    <link rel="stylesheet" href="style.css"> 
+    <style>
+        /* ======================================= */
+        /* GAYA UMUM & VARIAN TOKO */
+        /* ======================================= */
+        :root {
+            --primary-color: #3498db; 
+            --secondary-color: #2ecc71;
+            --dark-color: #2c3e50; 
+            --background-light: #f4f7f6; 
+        }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-light); 
+            color: #333;
+            margin: 0;
+            line-height: 1.6;
+        }
+        .container { 
+            max-width: 1100px; 
+            margin: 0 auto; 
+            padding: 0 15px; 
+        }
+
+        /* Header Style */
+        header { 
+            background-color: var(--dark-color); 
+            color: white; 
+            padding: 15px 0; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        header .header-content { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        header h1 { font-size: 1.5em; margin: 0; }
+        header nav a { color: white; text-decoration: none; margin-left: 15px; transition: color 0.3s; }
+        header nav a:hover { color: var(--primary-color); }
+        
+        /* ======================================= */
+        /* GAYA KHUSUS HALAMAN TENTANG */
+        /* ======================================= */
+        #about-section {
+            padding: 40px 0;
+        }
+
+        .section-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            border-top: 5px solid var(--primary-color);
+        }
+        
+        .owner-photo {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 15px;
+            border: 4px solid var(--primary-color);
+        }
+
+        /* Galeri Toko */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .gallery img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 8px;
+            transition: transform 0.3s;
+        }
+
+        /* Kontak & Lokasi */
+        .contact-info ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .contact-info li {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+        }
+        .contact-info strong {
+            display: inline-block;
+            width: 120px; 
+        }
+        
+        /* Embed Map Container */
+        .map-container {
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .map-container iframe {
+            width: 100%;
+            height: 400px;
+            display: block;
+        }
+
+        /* Footer Style */
+        footer { 
+            background-color: var(--dark-color); 
+            color: #ccc; 
+            padding: 20px 0; 
+            margin-top: 40px; 
+            text-align: center; 
+            font-size: 0.9em; 
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container header-content">
+            <h1>Tentang Toko - BIZ SINGOSARI</h1>
+            <nav>
+                <a href="index.html">Beranda</a>
+                <a href="pesan.html">Hubungi Kami</a> 
+                <a href="keranjang.html" class="cart-link">
+                    🛒 Keranjang (<span id="cart-item-count">0</span>) 
+                </a>
+                <a href="login_admin.html" class="admin-link">Login Admin</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container" id="about-section">
+        
+        <h2 style="color: var(--dark-color); font-size: 2em;">Profil Toko Laptop BIZ SINGOSARI</h2>
+        <p class="lead" style="font-size: 1.1em; margin-bottom: 30px;">
+            Biz Ponsel Singosari merupakan toko Handphone & Laptop paling lengkap, Termurah, bergaransi di seluruh Malang. Menyediakan Laptop buat pelajar hingga kerja mulai 2 jutaan. Berlokasi di Jl. PB Sudirman No.23 Pangentan, Singosari, Malang, Jawa Timur.
+        </p>
+
+        <div class="section-card">
+            <h3>Visi & Misi Kami</h3>
+            <p><strong>Visi:</strong> Menjadi penyedia solusi teknologi terdepan di Toko Laptop Biz Singosari dengan layanan pelanggan terbaik.</p>
+            <p><strong>Misi:</strong> Menyediakan produk laptop original dan bergaransi resmi dengan harga yang kompetitif serta memberikan layanan purna jual yang cepat dan solutif.</p>
+        </div>
+
+        <div class="section-card" style="text-align: center;">
+            <h3>Dikelola Oleh Tim Profesional</h3>
+            <img src="depan toko.jpg" alt="Foto Tim Toko" class="owner-photo">
+            <h4>Toko Laptop Biz Singosari</h4>
+            <p>Tim yang berpengalaman lebih dari 10 tahun di bidang teknologi dan perakitan komputer.</p>
+        </div>
+
+        <div class="section-card">
+            <h3>Galeri Toko Kami</h3>
+            <p>Kunjungi lokasi fisik kami untuk pengalaman langsung</p>
+            <div class="gallery">
+                <img src="displaytoko.jpg" alt="Area Display Laptop">
+                <img src="kasir dan layanan.jpg" alt="Area Kasir dan Layanan">
+                <img src="pelanggan.jpg" alt="Suasana Pelanggan">
+            </div>
+        </div>
+
+        <div class="section-card contact-info" style="margin-top: 50px;">
+            <h3>Kontak dan Lokasi</h3>
+            <ul>
+                <li><strong>Alamat:</strong> Jl. PB Sudirman No. 23, Pangetan, Pangeran, Kec. Singosari, Kab. Malang, Jawa Timur</li>
+                <li><strong>Telepon:</strong> 0822 4433 2100</li>
+                <li><strong>WhatsApp:</strong> <a href="https://wa.me/6282244332100" target="_blank" rel="noopener noreferrer">0822 4433 2100</a></li>
+                <li><strong>Jam Operasional:</strong> Senin - Sabtu (09:00 - 17:00 WIB)</li>
+            </ul>
+
+            <h4 style="margin-top: 30px;">Lokasi Kami di Peta</h4>
+            
+            <div class="profile-card contact-info" style="margin-top: 50px;">
+    <h4 style="margin-top: 30px;">Lokasi Kami di Peta</h4>
+    
+    <div class="map-container">
+    <iframe 
+        src='https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d31613.738557240944!2d112.62974916507025!3d-7.924565838356456!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd7c5b790551141%3A0x9e0d8746813068b0!2sBISMAR%20PONSEL%20SINGOSARI%20PUSAT%20LAPTOP%20PALING%20LENGKAP%20DAN%20TERMURAH!5e0!3m2!1sid!2sid!4v1765795791254!5m2!1sid!2sid' 
+        
+        width="100%" 
+        height="400" 
+        style="border:0;" 
+        allowfullscreen 
+        loading="lazy" 
+        referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+</div>
+        </div>
+
+    </div> 
+    
+    <footer>
+        <div class="container">
+            <p>© 2025 Toko Laptop BIZ SINGOSARI. Semua hak dilindungi.</p>
+        </div>
+    </footer>
+
+    <script src="shopping_cart.js"></script>
+    <script>
+        // Memastikan hitungan keranjang diperbarui saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof updateCartCount === 'function') {
+                updateCartCount();
+            }
+        });
+    </script>
+
+</body>
+</html>

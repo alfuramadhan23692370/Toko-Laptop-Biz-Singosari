@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Pencarian Laptop</title>
+    <link rel="stylesheet" href="style.css"> 
+    <style>
+        /* CSS tambahan khusus untuk halaman hasil */
+        .search-results-container {
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+        }
+
+        #result-info {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        #result-info strong {
+            color: #007bff;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        /* Pastikan gaya .product-grid dan .product-card ada di style.css */
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <h1>Hasil Pencarian Laptop</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="search-results-container">
+            <p id="result-info">Menampilkan hasil untuk: <strong><span id="search-query"></span></strong></p>
+            
+            <div class="product-grid" id="search-results-grid">
+            </div>
+
+            <div id="no-results-message" class="no-results" style="display:none;">
+                Maaf, tidak ditemukan laptop yang sesuai dengan kata kunci Anda.
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Toko Laptop BIZ SINGOSARI. Semua hak dilindungi.</p>
+        </div>
+    </footer>
+
+    <script>
+        // DATA DUMMY PRODUK LENGKAP (Diambil dari index.html Anda sebelumnya)
+        // Array ini harus berisi semua detail produk Anda
+        const allProducts = [
+            { id: 1, name: "HP PROBOOK 850 G6", price: "Rp 6.999.000", image: "laptop3.jpg", 
+              specs: "Intel Core I5-8365U, RAM 8 GB DDR4, SSD 256GB, Layar 14 inch HD, OS Windows 11 Home", 
+              keywords: "HP PROBOOK I5 8GB 256GB G6" },
+            
+            { id: 2, name: "HP PROBOOK 445 G8", price: "Rp 7.499.000", image: "laptop2.jpg", 
+              specs: "AMD Ryzen 5 5600U, RAM 16 GB DDR-4, SSD 512 GB, Layar 14 inch, Windows 11 x64bit", 
+              keywords: "HP PROBOOK RYZEN 5 16GB 512GB G8" },
+            
+            { id: 3, name: "DELL CHROMEBOOK 3100 2IN1", price: "Rp 2.799.000", image: "laptop4.jpg", 
+              specs: "INTEL CELERON N4020, RAM 4 GB DDR-4, SSD 128 GB, Layar 12 inch TOUCHSCREEN, Windows 10 x64bit", 
+              keywords: "DELL CHROMEBOOK CELERON 4GB 128GB 2IN1 TOUCHSCREEN" },
+            
+            { id: 4, name: "ADVAN SOULMATE", price: "Rp 3.499.000", image: "laptop5.jpg", 
+              specs: "Intel Gemini Lake N4020, RAM 4 GB DDR4, EMMC 128GB, Layar 14 inch, Os Windows 11 Home", 
+              keywords: "ADVAN SOULMATE CELERON 4GB 128GB" },
+            
+            { id: 5, name: "HP ELITEBOOK 840 G6", price: "Rp 6.499.000", image: "laptop6.jpg", 
+              specs: "Intel Core I5-8365U, RAM 8 GB DDR4, SSD 256GB, Layar 14 inch HD, OS Windows 11 Home", 
+              keywords: "HP ELITEBOOK I5 8GB 256GB G6" },
+            
+            { id: 6, name: "LENOVO IDEAPAD D330", price: "Rp 2.499.00", image: "laptop7.jpg", 
+              specs: "Intel Celeron N4000, RAM 4 GB DDR3, EMMC 128GB, Layar 12 inch touchscreen, OS Windows 10 Home", 
+              keywords: "LENOVO IDEAPAD CELERON 4GB 128GB D330 TOUCHSCREEN" },
+
+            { id: 7, name: "HP 14S-DQ3888TU", price: "Rp 6.299.000", image: "laptop8.jpg", 
+              specs: "Intel Celeron N4500, Ram 8 GB DDR4, Ssd 512 GB, Layar 14 inch, Os Windows 11 x64bit", 
+              keywords: "HP 14S CELERON 8GB 512GB DQ3888TU" },
+            
+            { id: 8, name: "LENOVO THINKPAD X13 YOGA", price: "Rp 6.299.000", image: "laptop9.jpg", 
+              specs: "INTEL CORE I5-10310U, RAM 16 GB DDR-4, SSD 256 GB, Layar 14 inch, Windows 11 x64bit", 
+              keywords: "LENOVO THINKPAD I5 16GB 256GB YOGA" },
+            
+            { id: 9, name: "Laptop Pelajar entry level (A)", price: "Rp 7.999.000", image: "laptop10.jpg", 
+              specs: "Sempurna untuk tugas sekolah dan browsing harian", 
+              keywords: "PELAJAR ENTRY LEVEL MURAH" },
+
+            { id: 10, name: "Laptop Pelajar entry level (B)", price: "Rp 7.499.000", image: "laptop11.jpg", 
+              specs: "Sempurna untuk tugas sekolah dan browsing harian", 
+              keywords: "PELAJAR ENTRY LEVEL MURAH" },
+
+            { id: 11, name: "Laptop Tambahan Premium", price: "Rp 9.999.000", image: "laptop12.jpg", 
+              specs: "Spesifikasi tidak diketahui. Silakan hubungi toko.", 
+              keywords: "TAMBAHAN PREMIUM" },
+        ];
+
+        // Fungsi untuk mendapatkan parameter dari URL
+        function getQueryParameter(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // Fungsi utama untuk menjalankan pencarian dan menampilkan hasil
+        function displaySearchResults() {
+            const query = getQueryParameter('q');
+            const resultsGrid = document.getElementById('search-results-grid');
+            const queryDisplay = document.getElementById('search-query');
+            const noResultsMessage = document.getElementById('no-results-message');
+            
+            // Tampilkan kata kunci yang dicari di header
+            queryDisplay.textContent = query ? query : "Tidak ada kata kunci";
+
+            if (!query) {
+                // Jika tidak ada query, tampilkan pesan tidak ada hasil
+                resultsGrid.innerHTML = '';
+                noResultsMessage.style.display = 'block';
+                return;
+            }
+
+            // Normalisasi query untuk pencocokan yang tidak sensitif huruf
+            const normalizedQuery = query.toLowerCase();
+
+            // Filter produk berdasarkan kata kunci
+            const filteredProducts = allProducts.filter(product => 
+                product.name.toLowerCase().includes(normalizedQuery) ||
+                product.specs.toLowerCase().includes(normalizedQuery) ||
+                product.keywords.toLowerCase().includes(normalizedQuery)
+            );
+
+            resultsGrid.innerHTML = ''; // Kosongkan hasil sebelumnya
+
+            if (filteredProducts.length === 0) {
+                noResultsMessage.style.display = 'block';
+            } else {
+                noResultsMessage.style.display = 'none';
+                
+                // Buat kartu produk untuk setiap hasil
+                filteredProducts.forEach(product => {
+                    const productCard = document.createElement('div');
+                    productCard.className = 'product-card';
+                    
+                    // Struktur kartu produk
+                    productCard.innerHTML = `
+                        <img src="${product.image}" alt="${product.name}" loading="lazy">
+                        <h3>${product.name}</h3>
+                        <p>${product.specs}</p>
+                        <p><strong>${product.price}</strong></p>
+                        <button onclick="alert('Membeli ${product.name}')">Beli Sekarang</button>
+                        <button onclick="alert('Checkout ${product.name}')">Checkout</button>
+                    `;
+                    resultsGrid.appendChild(productCard);
+                });
+            }
+        }
+        
+        // Jalankan fungsi saat halaman dimuat
+        window.onload = displaySearchResults;
+    </script>
+    </body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Toko Laptop BIZ SINGOSARI</title>
+    <link rel="stylesheet" href="style.css"> 
+    <style>
+        /* ======================================= */
+        /* GAYA UMUM & TATA LETAK DASHBOARD */
+        /* ======================================= */
+        body { font-family: 'Arial', sans-serif; background-color: #f4f7f6; color: #333; }
+        .container { width: 95%; max-width: 1200px; margin: 0 auto; padding: 0 15px; }
+        
+        .dashboard-header { 
+            background-color: #2c3e50; 
+            color: white; 
+            padding: 20px 0; 
+            margin-bottom: 30px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+        }
+        .dashboard-header .header-content { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        .dashboard-header a { 
+            color: #f1c40f; 
+            text-decoration: none; 
+            margin-left: 20px;
+            transition: color 0.3s;
+        }
+        
+        /* Kartu Statistik */
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 25px; 
+            margin-bottom: 30px; 
+        }
+        .stat-card { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05); 
+            text-align: center; 
+            border-left: 5px solid #3498db; 
+        }
+        .stat-card[data-stat="stock"] { border-left-color: #f39c12; }
+        .stat-card[data-stat="orders"] { border-left-color: #e74c3c; }
+
+        .stat-card h3 { color: #2c3e50; margin-top: 0; font-size: 1.1em; }
+        .stat-card .value { font-size: 2.5em; font-weight: bold; color: #2ecc71; }
+
+        /* Tautan Cepat */
+        .quick-links { text-align: center; margin-bottom: 40px; border-top: 1px solid #ddd; padding-top: 20px;}
+        .quick-links a { 
+            display: inline-block; 
+            background-color: #3498db; 
+            color: white; 
+            padding: 15px 30px; 
+            border-radius: 6px; 
+            margin: 10px; 
+            text-decoration: none; 
+            font-weight: bold; 
+            transition: background-color 0.3s; 
+        }
+        .quick-links a:hover { background-color: #2980b9; }
+
+        /* Tabel Pesanan */
+        .orders-list-section { 
+             background: white; 
+             padding: 20px; 
+             border-radius: 8px; 
+             box-shadow: 0 4px 8px rgba(0,0,0,0.05); 
+             margin-bottom: 20px;
+        }
+        .product-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .product-table th, .product-table td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 0.9em; vertical-align: middle; }
+        .product-table th { background-color: #34495e; color: white; }
+        .table-responsive { overflow-x: auto; }
+        
+        /* Pesan Akses Ditolak */
+        #access-message {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2em;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="header-content">
+                <h1>Dashboard Admin</h1>
+                <div>
+                    <a href="index.html">&larr; Ke Toko</a>
+                    <a href="#" onclick="handleLogout()">Logout</a> 
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="admin-dashboard-content" style="display:none;">
+        
+        <h2>Selamat Datang, Administrator!</h2>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Produk</h3>
+                <p class="value" id="total-products">0</p>
+            </div>
+            <div class="stat-card" data-stat="stock">
+                <h3>Produk Stok Habis</h3>
+                <p class="value" id="out-of-stock">0</p>
+            </div>
+            <div class="stat-card" data-stat="orders">
+                <h3>Pesanan Baru</h3>
+                <p class="value" id="total-orders">0</p>
+            </div>
+        </div>
+
+        <div class="quick-links">
+            <h2>Tindakan Cepat</h2>
+            <a href="manage_produk.html">Kelola Produk & Stok</a>
+            <a href="manage_orders.html" style="background-color: #f39c12;">Lihat Semua Pesanan</a> 
+        </div>
+        
+        <div class="orders-list-section">
+            <h2>Daftar Pesanan Terbaru</h2>
+            <p id="no-orders-message" style="color: gray; padding: 20px; text-align: center; display: none;">Belum ada pesanan yang masuk.</p>
+            
+            <div class="table-responsive">
+                <table class="product-table">
+                    <thead>
+                        <tr>
+                            <th>ID Pesanan</th>
+                            <th>Nama Pelanggan</th>
+                            <th>Total Item</th>
+                            <th>Total Bayar</th>
+                            <th>Status</th>
+                            <th>Waktu Pesan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersListBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+        
+    </div> 
+    
+    <div id="access-message" style="display:none;">
+        Akses ditolak! Anda harus login sebagai Admin untuk melihat halaman ini.
+        <br><br>
+        <a href="login_admin.html" style="color: #3498db; text-decoration: none;">&larr; Pergi ke Halaman Login</a>
+    </div>
+
+    <script src="shopping_cart.js"></script> 
+    <script src="admin_script.js"></script> 
+
+    <script>
+        
+        // Fungsi Utility
+        function formatRupiah(number) {
+            if (typeof number !== 'number') return 'Rp 0'; 
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        }
+
+        // --- FUNGSI UTAMA RENDERING DASHBOARD ---
+
+        function renderDashboardStats() {
+            if (typeof getProducts === 'undefined' || typeof getOrders === 'undefined') {
+                console.error("Fungsi data (shopping_cart.js) belum dimuat.");
+                return;
+            }
+            
+            const products = getProducts();
+            const orders = getOrders();
+            
+            const totalProducts = products.length;
+            const outOfStock = products.filter(p => p.stock <= 0).length;
+            const totalOrders = orders.length;
+
+            // Render Statistik
+            document.getElementById('total-products').textContent = totalProducts;
+            document.getElementById('out-of-stock').textContent = outOfStock;
+            document.getElementById('total-orders').textContent = totalOrders;
+            
+            // Panggil fungsi render tabel pesanan
+            renderOrdersTable(orders);
+        }
+        
+        // --- FUNGSI RENDERING TABEL PESANAN ---
+
+        function renderOrdersTable(orders) {
+            const tableBody = document.getElementById('ordersListBody');
+            const noOrdersMessage = document.getElementById('no-orders-message');
+            
+            tableBody.innerHTML = ''; 
+
+            // Sortir pesanan berdasarkan waktu terbaru (terbaru di atas)
+            orders.sort((a, b) => b.id - a.id); 
+
+            if (orders.length === 0) {
+                noOrdersMessage.style.display = 'block';
+                return;
+            }
+            noOrdersMessage.style.display = 'none';
+
+            // Ambil 10 pesanan terbaru saja untuk dashboard overview
+            const recentOrders = orders.slice(0, 10); 
+
+            recentOrders.forEach(order => {
+                const row = tableBody.insertRow();
+                // Hitung total item dari array cartItems
+                const totalItems = order.cartItems ? order.cartItems.reduce((sum, item) => sum + item.qty, 0) : 0; 
+                
+                // Ambil 6 digit terakhir ID
+                const orderIdShort = order.id ? order.id.toString().slice(-6) : 'N/A'; 
+                
+                const orderTime = new Date(order.timestamp).toLocaleString('id-ID', { 
+                    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' 
+                });
+                
+                const status = order.payment.status || 'Baru';
+                // Warna status
+                const statusColor = status === 'Menunggu Pembayaran' ? 'orange' : status === 'Baru' ? 'blue' : 'green';
+
+                row.innerHTML = `
+                    <td data-label="ID Pesanan">#${orderIdShort}</td>
+                    <td data-label="Nama Pelanggan">${order.customer.fullName || '-'}</td>
+                    <td data-label="Total Item">${totalItems}</td>
+                    <td data-label="Total Bayar">${formatRupiah(order.payment.totalPaid)}</td>
+                    <td data-label="Status" style="color:${statusColor}; font-weight:bold;">${status}</td>
+                    <td data-label="Waktu Pesan">${orderTime}</td>
+                `;
+            });
+        }
+
+
+        // --- LOGIKA OTENTIKASI DAN INIT ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const content = document.getElementById('admin-dashboard-content');
+            const message = document.getElementById('access-message');
+
+            if (typeof checkAdminLogin === 'function' && checkAdminLogin()) {
+                content.style.display = 'block';
+                renderDashboardStats();
+            } else {
+                content.style.display = 'none';
+                message.style.display = 'block';
+            }
+        });
+        
+        // Listener untuk merender ulang jika data pesanan berubah (setelah checkout)
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'ordersData' && typeof checkAdminLogin === 'function' && checkAdminLogin()) {
+                 renderDashboardStats();
+            }
+        });
+
+    </script>
+</body>
+</html>

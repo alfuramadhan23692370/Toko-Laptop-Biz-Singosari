@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Pesanan - Admin</title>
+    <link rel="stylesheet" href="style.css"> 
+    <style>
+        /* Gaya CSS mirip Dashboard untuk konsistensi */
+        body { font-family: 'Arial', sans-serif; background-color: #f4f7f6; color: #333; }
+        .container { width: 95%; max-width: 1200px; margin: 30px auto; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        h1 { color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
+        
+        /* Tabel Pesanan */
+        .order-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .order-table th, .order-table td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 0.9em; vertical-align: middle; }
+        .order-table th { background-color: #34495e; color: white; }
+        .table-responsive { overflow-x: auto; }
+
+        /* Gaya Tombol Aksi */
+        .btn-action { padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; margin-right: 5px; font-size: 0.8em; white-space: nowrap; }
+        .btn-complete { background-color: #2ecc71; color: white; }
+        .btn-delete { background-color: #e74c3c; color: white; }
+        .btn-detail { background-color: #3498db; color: white; }
+
+        /* Mobile View (Tabel) */
+        @media (max-width: 768px) {
+            .order-table thead { display: none; }
+            .order-table, .order-table tbody, .order-table tr, .order-table td { display: block; width: 100%; }
+            .order-table tr { margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; padding: 10px; background: white; }
+            .order-table td { text-align: right; padding-left: 50%; position: relative; border: none; }
+            .order-table td:before { content: attr(data-label); position: absolute; left: 10px; width: 45%; padding-right: 10px; white-space: nowrap; text-align: left; font-weight: bold; color: #555; }
+        }
+    </style>
+</head>
+<body>
+    
+    <header style="background-color: #2c3e50; color: white; padding: 15px 0;">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; background: none; box-shadow: none;">
+            <a href="admin_dashboard.html" style="color: white; text-decoration: none;">&larr; Kembali ke Dashboard</a>
+            <h1 style="margin: 0; font-size: 1.5em; border: none;">Manajemen Pesanan</h1>
+            <a href="#" onclick="handleLogout()" style="color: #f1c40f; text-decoration: none;">Logout</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2>Daftar Semua Pesanan</h2>
+        
+        <p id="no-orders-message" style="color: gray; padding: 20px; text-align: center; display: none;">Belum ada data pesanan yang masuk.</p>
+        
+        <div class="table-responsive">
+            <table class="order-table">
+                <thead>
+                    <tr>
+                        <th>ID Pesanan</th>
+                        <th>Waktu Pesan</th>
+                        <th>Nama Pelanggan</th>
+                        <th>Total Bayar</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersListBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="orderDetailModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:100;">
+        <div style="background:white; margin:10% auto; padding:20px; width:80%; max-width:600px; border-radius:8px;">
+            <h3>Detail Pesanan #<span id="detailOrderId"></span></h3>
+            <div id="detailContent"></div>
+            <button onclick="document.getElementById('orderDetailModal').style.display='none';" style="margin-top:15px; padding:10px 20px; background:#ccc; border:none; border-radius:4px;">Tutup</button>
+        </div>
+    </div>
+
+    <script src="shopping_cart.js"></script> 
+    <script src="admin_script.js"></script> 
+
+    <script>
+        
+        // --- UTILITY ---
+        function formatRupiah(number) {
+            if (typeof number !== 'number') return 'Rp 0'; 
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        }
+
+        function saveOrders(orders) {
+            localStorage.setItem('ordersData', JSON.stringify(orders));
+            // Memicu event agar dashboard ikut terupdate
+            window.dispatchEvent(new Event('storage'));
+            renderOrdersTable(); // Render ulang tabel di halaman ini
+        }
+
+        // --- FUNGSI AKSI PESANAN ---
+
+        function deleteOrder(id) {
+            if (!confirm(`Yakin ingin menghapus pesanan #${id.toString().slice(-6)}? Tindakan ini tidak dapat dibatalkan.`)) {
+                return;
+            }
+            let orders = getOrders();
+            const updatedOrders = orders.filter(order => order.id !== id);
+            saveOrders(updatedOrders);
+            alert(`Pesanan #${id.toString().slice(-6)} berhasil dihapus.`);
+        }
+
+        function completeOrder(id) {
+            if (!confirm(`Tandai pesanan #${id.toString().slice(-6)} sebagai SELESAI?`)) {
+                return;
+            }
+            let orders = getOrders();
+            const orderIndex = orders.findIndex(order => order.id === id);
+
+            if (orderIndex > -1) {
+                // Mengubah status pembayaran menjadi Selesai
+                orders[orderIndex].payment.status = 'Selesai';
+                saveOrders(orders);
+                alert(`Pesanan #${id.toString().slice(-6)} berhasil ditandai Selesai.`);
+            }
+        }
+        
+        function viewDetails(id) {
+            const orders = getOrders();
+            const order = orders.find(o => o.id === id);
+            
+            if (!order) {
+                alert("Detail pesanan tidak ditemukan.");
+                return;
+            }
+            
+            document.getElementById('detailOrderId').textContent = order.id.toString().slice(-6);
+            let detailHTML = `
+                <p><strong>Nama:</strong> ${order.customer.fullName}</p>
+                <p><strong>Telepon:</strong> ${order.customer.phone}</p>
+                <p><strong>Alamat:</strong> ${order.customer.address}, ${order.customer.postalCode}</p>
+                <p><strong>Metode Kirim:</strong> ${order.payment.shippingMethod} (${formatRupiah(order.payment.shippingCost)})</p>
+                
+                <h4>Item Pesanan:</h4>
+                <ul style="list-style: none; padding: 0;">
+            `;
+            order.cartItems.forEach(item => {
+                detailHTML += `
+                    <li style="border-bottom: 1px dotted #eee; padding: 5px 0;">
+                        ${item.name} (${item.qty}x) - ${formatRupiah(item.harga * item.qty)}
+                    </li>
+                `;
+            });
+            detailHTML += `</ul>
+                <p><strong>Total Subtotal:</strong> ${formatRupiah(order.payment.subtotal)}</p>
+                <h3>TOTAL BAYAR: ${formatRupiah(order.payment.totalPaid)}</h3>
+            `;
+            
+            document.getElementById('detailContent').innerHTML = detailHTML;
+            document.getElementById('orderDetailModal').style.display = 'block';
+        }
+
+
+        // --- FUNGSI UTAMA RENDERING TABEL ---
+
+        function renderOrdersTable() {
+            // Memastikan otentikasi
+            if (typeof checkAdminLogin === 'function' && !checkAdminLogin()) {
+                 window.location.href = 'login_admin.html'; 
+                 return;
+            }
+
+            // Memastikan fungsi data tersedia
+            if (typeof getOrders === 'undefined') {
+                 document.getElementById('no-orders-message').textContent = "Error: Fungsi data pesanan (getOrders) tidak tersedia.";
+                 document.getElementById('no-orders-message').style.display = 'block';
+                 return;
+            }
+
+            const orders = getOrders();
+            const tableBody = document.getElementById('ordersListBody');
+            const noOrdersMessage = document.getElementById('no-orders-message');
+            
+            tableBody.innerHTML = ''; 
+
+            // Sortir pesanan berdasarkan waktu terbaru
+            orders.sort((a, b) => b.id - a.id); 
+
+            if (orders.length === 0) {
+                noOrdersMessage.style.display = 'block';
+                return;
+            }
+            noOrdersMessage.style.display = 'none';
+
+            orders.forEach(order => {
+                const id = order.id;
+                const status = order.payment.status || 'Baru';
+                
+                const orderIdShort = id ? id.toString().slice(-6) : 'N/A'; 
+                const orderTime = new Date(order.timestamp).toLocaleString('id-ID', { 
+                    year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' 
+                });
+                
+                // Warna status
+                let statusColor = 'blue';
+                if (status === 'Menunggu Pembayaran') statusColor = 'orange';
+                else if (status === 'Selesai') statusColor = 'green';
+                else if (status === 'Dibatalkan') statusColor = 'red';
+                
+                // Tentukan tombol aksi yang muncul
+                let actionButtons = `<button class="btn-action btn-detail" onclick="viewDetails(${id})">Detail</button>`;
+                
+                if (status !== 'Selesai') {
+                    actionButtons += `<button class="btn-action btn-complete" onclick="completeOrder(${id})">Selesai</button>`;
+                }
+                actionButtons += `<button class="btn-action btn-delete" onclick="deleteOrder(${id})">Hapus</button>`;
+
+
+                const row = tableBody.insertRow();
+                
+                row.innerHTML = `
+                    <td data-label="ID Pesanan">#${orderIdShort}</td>
+                    <td data-label="Waktu Pesan">${orderTime}</td>
+                    <td data-label="Nama Pelanggan">${order.customer.fullName || '-'}</td>
+                    <td data-label="Total Bayar">${formatRupiah(order.payment.totalPaid)}</td>
+                    <td data-label="Status" style="color:${statusColor}; font-weight:bold;">${status}</td>
+                    <td data-label="Aksi">${actionButtons}</td>
+                `;
+            });
+        }
+
+
+        // --- INIT ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+             // Pastikan admin login sebelum me-render
+            if (typeof checkAdminLogin === 'function' && checkAdminLogin()) {
+                renderOrdersTable();
+            } else {
+                 // Jika tidak login, alihkan ke halaman login
+                 window.location.href = 'login_admin.html';
+            }
+        });
+        
+        // Listener untuk merender ulang jika data pesanan berubah (dari dashboard atau halaman lain)
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'ordersData' && typeof checkAdminLogin === 'function' && checkAdminLogin()) {
+                 renderOrdersTable();
+            }
+        });
+
+    </script>
+</body>
+</html>

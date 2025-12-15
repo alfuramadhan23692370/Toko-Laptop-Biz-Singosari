@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hubungi Kami / Pemesanan - Toko Laptop BIZ SINGOSARI</title>
+    <link rel="stylesheet" href="style.css"> 
+    <style>
+        /* ======================================= */
+        /* GAYA UMUM & TATA LETAK */
+        /* ======================================= */
+        :root {
+            --primary-color: #3498db; 
+            --dark-color: #2c3e50; 
+            --accent-color: #e74c3c; 
+            --background-light: #f4f7f6; 
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-light); 
+            color: #333;
+            margin: 0;
+            line-height: 1.6;
+        }
+        
+        .container { 
+            max-width: 900px; 
+            margin: 40px auto; 
+            padding: 20px; 
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header { 
+            background-color: var(--dark-color); 
+            color: white; 
+            padding: 15px 0; 
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        header a { color: #f1c40f; text-decoration: none; margin: 0 15px; }
+
+        h1 { color: var(--dark-color); border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 25px; }
+        h2 { color: var(--primary-color); margin-top: 30px; }
+
+        /* --- Formulir Kontak --- */
+        .contact-form label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .contact-form input[type="text"],
+        .contact-form input[type="email"],
+        .contact-form input[type="tel"],
+        .contact-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        .contact-form textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        .contact-form button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-top: 25px;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        .contact-form button:hover {
+            background-color: #2980b9;
+        }
+        
+        /* Informasi Tambahan */
+        .info-section {
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            background: #fcfcfc;
+        }
+        .info-section p strong { color: var(--accent-color); }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container { margin: 20px 10px; padding: 15px; }
+            header nav { display: block; }
+            header a { display: block; margin: 5px 0; }
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <nav>
+            <a href="index.html">&larr; Beranda Toko</a>
+            <span style="color:white;">|</span>
+            <a href="keranjang.html">Lihat Keranjang</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1>Hubungi Kami / Pemesanan Khusus</h1>
+
+        <p>Jika Anda memiliki pertanyaan tentang produk, garansi, atau ingin melakukan pemesanan dalam jumlah besar, silakan isi formulir di bawah ini.</p>
+
+        <form class="contact-form" id="contactForm">
+            
+            <label for="nama">Nama Lengkap</label>
+            <input type="text" id="nama" required>
+
+            <label for="email">Email</label>
+            <input type="email" id="email" required>
+
+            <label for="telepon">Nomor Telepon (WhatsApp)</label>
+            <input type="tel" id="telepon" required>
+            
+            <label for="subjek">Subjek</label>
+            <input type="text" id="subjek" required>
+
+            <label for="pesan">Pesan / Permintaan Laptop Spesifik</label>
+            <textarea id="pesan" required></textarea>
+
+            <button type="submit">Kirim Pesan</button>
+        </form>
+
+        <div class="info-section">
+            <h2>Informasi Kontak Langsung</h2>
+            <p>Anda juga dapat menghubungi kami melalui jalur cepat:</p>
+            <ul>
+                <li><strong>WhatsApp/Telepon:</strong> <a href="tel:+6281234567890">+62 812 3456 7890</a></li>
+                <li><strong>Email Resmi:</strong> <a href="mailto:info@tokobizsingosari.com">info@tokobizsingosari.com</a></li>
+                <li><strong>Jam Kerja:</strong> Senin - Jumat (08:00 - 17:00 WIB)</li>
+            </ul>
+            <p style="font-size: 0.9em; margin-top: 15px;">**Perhatian:** Untuk pemesanan produk yang sudah ada di katalog, mohon gunakan fitur **Keranjang** dan **Checkout** untuk proses yang lebih cepat.</p>
+        </div>
+
+    </div>
+    
+    <script>
+        // Logika sederhana untuk simulasi submit form kontak
+        document.getElementById('contactForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            // Ambil data (untuk keperluan demo, kita hanya tampilkan alert)
+            const nama = document.getElementById('nama').value;
+            
+            alert(`Terima kasih, ${nama}! Pesan Anda telah kami terima. Kami akan segera menghubungi Anda melalui email/telepon. [Simulasi Pengiriman Sukses]`);
+            
+            // Opsional: Kosongkan formulir setelah submit
+            this.reset();
+        });
+    </script>
+</body>
+</html>
